@@ -1,0 +1,14 @@
+torch>=2.2.0
+transformers
+accelerate
+sentence-transformers
+faiss-gpu
+bitsandbytes
+peft
+datasets
+langchain
+openai
+tiktoken
+fastapi
+uvicorn
+jupyterlab

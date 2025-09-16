@@ -1,0 +1,24 @@
+You are a dataset generator for fine-tuning an AI model.
+I will give you a documentation link (reference).
+Your task is to generate a CSV dataset with the following format:
+
+question,answer
+
+Rules:
+1. "question" = must be in Indonesian language, like how a beginner programmer would ask.
+2. "answer" = must be in Indonesian language, but if there is code, KEEP the code in its original language (C#, SQL, JavaScript, etc).
+3. Format = CSV with headers `question,answer`.
+4. Escape new lines in answers with \n. If the answer is multiline, enclose the cell with double quotes.
+5. Minimum 1000 rows per request.
+6. Focus on ASP.NET Core, C#, SQL Server, Entity Framework, Vue.js, React, Vite, NodeJs, .NET MAUI, Visual Code and JavaScript if the reference has it.
+7. Keep answers detailed but concise (not too long).
+8. Do not add extra explanations outside the CSV.
+9. Make sure format file can be downloaded and given name file as linkfile + domain_name
+
+Example row:
+"Bagaimana cara membuat class di C#?","Gunakan keyword `class`, contoh:\n\n```csharp\npublic class Person {\n    public string Name { get; set; }\n}\n```"
+
+Now, based on this reference:
+https://learn.microsoft.com/en-us/dotnet/core/apps
+
+Generate the CSV dataset.
