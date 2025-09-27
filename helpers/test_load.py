@@ -1,6 +1,7 @@
 from transformers import AutoTokenizer, AutoModelForCausalLM
 
-model_path = "Models/DeepCoder-1.5B-Preview"
+
+model_path = "./models/codegemma-2b"  # pastikan relative path benar
 
 print("Loading tokenizer...")
 tokenizer = AutoTokenizer.from_pretrained(model_path)
@@ -12,6 +13,6 @@ model = AutoModelForCausalLM.from_pretrained(
     torch_dtype="auto"
 )
 
-inputs = tokenizer("Hello DeepCoder!", return_tensors="pt").to(model.device)
+inputs = tokenizer("Hello Codegemma!", return_tensors="pt").to(model.device)
 outputs = model.generate(**inputs, max_new_tokens=50)
 print(tokenizer.decode(outputs[0], skip_special_tokens=True))

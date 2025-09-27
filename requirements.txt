@@ -1,14 +1,42 @@
-torch>=2.2.0
-transformers
-accelerate
-sentence-transformers
-faiss-gpu
-bitsandbytes
-peft
-datasets
-langchain
-openai
-tiktoken
-fastapi
-uvicorn
-jupyterlab
+# # ini isi file requirements.txt gua bro :
+# torch>=2.2.0
+# torchvision==0.17.2
+# torchaudio==2.2.2
+# datasets
+# peft
+# bitsandbytes
+# accelerate
+# scipy
+# evaluate
+
+# sentence-transformers
+# transformers
+# faiss-cpu
+# langchain
+# openai
+# tiktoken
+# fastapi
+# uvicorn
+# jupyterlab
+
+
+torch==2.2.2
+torchvision==0.17.2
+torchaudio==2.2.2
+datasets==2.20.0
+peft==0.10.0
+bitsandbytes==0.42.0
+accelerate==0.27.2
+scipy==1.12.0
+evaluate==0.4.1
+sentence-transformers==2.6.1
+transformers==4.42.3
+faiss-cpu==1.7.4
+langchain==0.2.5
+openai==1.30.1
+tiktoken==0.6.0
+fastapi==0.110.0
+uvicorn==0.29.0
+jupyterlab==4.4.5
+llama-cpp-python==0.2.78
+deepspeed

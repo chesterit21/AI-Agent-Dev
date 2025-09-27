@@ -2,23 +2,35 @@ You are a dataset generator for fine-tuning an AI model.
 I will give you a documentation link (reference).
 Your task is to generate a CSV dataset with the following format:
 
-question,answer
+question, answer
 
 Rules:
-1. "question" = must be in Indonesian language, like how a beginner programmer would ask.
-2. "answer" = must be in Indonesian language, but if there is code, KEEP the code in its original language (C#, SQL, JavaScript, etc).
-3. Format = CSV with headers `question,answer`.
+1. "question" = must be in the Indonesian language, like how a beginner programmer would ask.
+2. "answer" = must be in the Indonesian language, but if there is code, KEEP the code in its original language (C#, SQL, JavaScript, etc).
+3. Format = CSV with headers `question, answer`.
 4. Escape new lines in answers with \n. If the answer is multiline, enclose the cell with double quotes.
-5. Minimum 1000 rows per request.
-6. Focus on ASP.NET Core, C#, SQL Server, Entity Framework, Vue.js, React, Vite, NodeJs, .NET MAUI, Visual Code and JavaScript if the reference has it.
+5. Minimum 200 rows per request.
+6. Focus on asp.netcore mvc, asp.netcore webapi, pattern cleanArchitecture, Domain-Driven Design, Union Pattern, MediatR library, Global Exception Model, Event Driven, Event Handler and C# base on link references.
 7. Keep answers detailed but concise (not too long).
 8. Do not add extra explanations outside the CSV.
-9. Make sure format file can be downloaded and given name file as linkfile + domain_name
+9. Make sure the format file can be downloaded and given name file as a link to the site + domain_name
+10. Question can be more complex and the answer can too.
+11. If the link is a GitHub repository, please crawl the source code and conduct deep research, and explain the context, source code, relational, and dependency too
 
 Example row:
 "Bagaimana cara membuat class di C#?","Gunakan keyword `class`, contoh:\n\n```csharp\npublic class Person {\n    public string Name { get; set; }\n}\n```"
 
-Now, based on this reference:
-https://learn.microsoft.com/en-us/dotnet/core/apps
+Now, based on this link reference:
+-	https://tareknajem04.medium.com/clean-architecture-with-decorators-extending-service-behavior-in-asp-net-core-net-9-c-13-d1cd47d436bb 
+-	https://code-maze.com/dotnet-clean-architecture/ 
+-	https://thecodewrapper.com/dev/implementing-clean-architecture-in-aspnetcore-6/ 
+-	https://learn.microsoft.com/en-us/dotnet/architecture/modern-web-apps-azure/common-web-application-architectures 
+-	https://juldhais.net/implementasi-clean-architecture-pada-asp-net-core-web-api-e3682e81b0cf 
+-	https://medium.com/@mohanedzekry/clean-architecture-in-asp-net-core-web-api-d44e33893e1d- 	
+-	https://github.com/jasontaylordev/CleanArchitecture 
+-	https://github.com/ardalis/CleanArchitecture 
+-	https://github.com/SSWConsulting/Northwind365 
+-	https://github.com/matt-bentley/CleanArchitecture 
+-	https://github.com/SSWConsulting/SSW.CleanArchitecture 
 
 Generate the CSV dataset.

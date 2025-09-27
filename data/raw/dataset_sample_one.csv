@@ -1,4 +1,0 @@
-question,answer
-"Bagaimana cara membuat class di C#?","Gunakan keyword `class`, contoh:\n\n```csharp\npublic class Person {\n    public string Name { get; set; }\n}\n```"
-"Bagaimana cara koneksi ke SQL Server di .NET Core?","Gunakan `SqlConnection` dari namespace `System.Data.SqlClient`, contoh:\n\n```csharp\nusing (SqlConnection conn = new SqlConnection(connString)) {\n    conn.Open();\n}\n```"
-"Bagaimana cara membuat migration di ASP.NET Core?","Jalankan perintah di terminal:\n\n```bash\ndotnet ef migrations add InitialCreate\n```"

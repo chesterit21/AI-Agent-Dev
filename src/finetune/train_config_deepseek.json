@@ -1,0 +1,33 @@
+{
+  "model_name_or_path": "models/deepseek-coder-1.3b-base",
+  "train_files": [
+    "data/dataset_chunked/instruction_dataset_checked.jsonl",
+    "data/dataset_chunked/completion_dataset_checked.jsonl",
+    "data/dataset_chunked/chat_dataset_checked.jsonl",
+    "data/dataset_chunked/wizard_dataset_checked.jsonl",
+    "data/dataset_chunked/evolinstruct_dataset_checked.jsonl",
+    "data/dataset_chunked/agent_ai_dataset.jsonl"
+  ],
+  "eval_files": [
+    "data/processed/evaluation/evaluation_instruction.jsonl",
+    "data/processed/evaluation/evaluation_completion.jsonl",
+    "data/processed/evaluation/evaluation_agent.jsonl"
+  ],
+  "train_weights": [0.3, 0.25, 0.15, 0.1, 0.1, 0.1],
+  "output_dir": "models/finetuned/SFCore-DPC-1.3B-Agent",
+  "max_seq_length": 4096,
+  "max_steps": 5000,
+  "train_batch_size": 1,
+  "eval_batch_size": 1,
+  "gradient_accumulation_steps": 16,
+  "learning_rate": 1.5e-4,
+  "warmup_steps": 300,
+  "logging_steps": 10,
+  "save_steps": 250,
+  "eval_steps": 125,
+  "fp16": true,
+  "lora_r": 16,
+  "lora_alpha": 32,
+  "lora_dropout": 0.1,
+  "bits": 8
+}

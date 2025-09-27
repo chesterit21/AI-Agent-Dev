@@ -1,0 +1,33 @@
+{
+  "model_name_or_path": "models/codegemma-2b",
+  "train_files": [
+    "data/dataset_chunked/instruction_dataset_checked.jsonl",
+    "data/dataset_chunked/completion_dataset_checked.jsonl",
+    "data/dataset_chunked/chat_dataset_checked.jsonl",
+    "data/dataset_chunked/wizard_dataset_checked.jsonl",
+    "data/dataset_chunked/evolinstruct_dataset_checked.jsonl"
+  ],
+  "eval_files": [
+    "data/processed/evaluation/evaluation_instruction.jsonl",
+    "data/processed/evaluation/evaluation_completion.jsonl",
+    "data/processed/evaluation/evaluation_chat.jsonl",
+    "data/processed/evaluation/evaluation_wizardcoder.jsonl",
+    "data/processed/evaluation/evaluation_evolinstruct.jsonl"
+  ],
+  "train_weights": [0.4, 0.3, 0.2, 0.05, 0.05],
+  "output_dir": "models/finetuned/SFCore-Gemma-2B-ID",
+  "max_seq_length": 1024,
+  "max_steps": 2305,
+  "train_batch_size": 1,
+  "eval_batch_size": 1,
+  "gradient_accumulation_steps": 16,
+  "learning_rate": 2e-4,
+  "warmup_steps": 100,
+  "logging_steps": 10,
+  "save_steps": 100,
+  "fp16": true,
+  "lora_r": 16,
+  "lora_alpha": 32,
+  "lora_dropout": 0.15,
+  "bits": 4
+}
