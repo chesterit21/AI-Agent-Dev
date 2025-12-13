@@ -1,0 +1,19 @@
+@startuml
+actor ResourceMonitor
+participant EventHub
+participant DB
+participant ThresholdAgent
+actor TrayNotifier
+
+ResourceMonitor -> EventHub: publish(resource_metrics)
+EventHub -> DB: store(metrics)
+EventHub -> ThresholdAgent: forward(metrics)
+ThresholdAgent -> ThresholdAgent: check thresholds
+alt if breach
+    ThresholdAgent -> EventHub: publish(resource_alert)
+    EventHub -> TrayNotifier: forward(alert)
+    TrayNotifier -> TrayNotifier: show notification
+else below threshold
+    ThresholdAgent -> ThresholdAgent: ignore
+end
+@enduml

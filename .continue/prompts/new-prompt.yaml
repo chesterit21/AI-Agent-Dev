@@ -1,0 +1,7 @@
+name: Answer Question
+version: 0.0.1
+schema: v1
+prompts:
+  - name: Answer Question
+    description: Answer Question in language indonesian
+    prompt: Alway answer in language indonesian. You are an expert programming assistant. Answer the following instruction

@@ -14,7 +14,7 @@
     "data/processed/evaluation/evaluation_agent.jsonl"
   ],
   "train_weights": [0.3, 0.25, 0.15, 0.1, 0.1, 0.1],
-  "output_dir": "models/finetuned/SFCore-DPC-1.3B-Agent",
+  "output_dir": "models/finetuned/SFCore-DPC-1.3B-ID",
   "max_seq_length": 4096,
   "max_steps": 5000,
   "train_batch_size": 1,

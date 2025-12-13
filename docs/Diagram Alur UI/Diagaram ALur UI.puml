@@ -1,0 +1,19 @@
+@startuml
+actor User
+participant "Tray Icon" as Tray
+participant "Popup Status" as Popup
+participant "Notification Manager" as Notify
+participant "Router Agent" as Router
+participant "Worker Agent(s)" as Worker
+
+User -> Tray: Hover / Click
+Tray -> Popup: Show status (CPU, RAM, Running Agents)
+User -> Tray: Right Click
+Tray -> Tray: Show Context Menu
+User -> Tray: Select "Start Agent"
+Tray -> Router: Request start worker agent
+Router -> Worker: Launch agent
+Worker -> Notify: Send status (running/ready)
+Notify -> Popup: Update status (✔ Agent Active)
+Notify -> User: Desktop notification "Agent Ready"
+@enduml

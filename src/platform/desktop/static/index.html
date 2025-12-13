@@ -1,0 +1,342 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Agent Router — Desktop</title>
+<style>
+  :root{
+    --bg: rgba(18,18,20,0.78);
+    --card: rgba(255,255,255,0.04);
+    --muted: rgba(255,255,255,0.65);
+    --accent: #5bd1a6;
+    --danger: #ff6b6b;
+    --glass: rgba(255,255,255,0.03);
+  }
+  html,body{height:100%; margin:0; font-family: Inter, Roboto, "Segoe UI", Arial, sans-serif; background:transparent; -webkit-user-select:none; user-select:none;}
+  /* container */
+  .window {
+    width: 420px;
+    height: 500px;
+    box-sizing: border-box;
+    background: var(--bg);
+    border-radius: 12px;
+    padding: 12px;
+    color: #fff;
+    position: relative;
+    backdrop-filter: blur(8px) saturate(1.1);
+    box-shadow: 0 10px 30px rgba(0,0,0,0.45);
+    overflow: hidden;
+  }
+
+  /* top header (drag area) */
+  .header {
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:12px;
+    -webkit-app-region: drag;
+  }
+  .title {
+    display:flex; align-items:center; gap:10px;
+  }
+  .logo {
+    width:34px; height:34px; border-radius:8px; background:linear-gradient(135deg,#3dd7b0,#3db8ff);
+    display:flex; align-items:center; justify-content:center; font-weight:700;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.35);
+  }
+  h1 { font-size:14px; margin:0; font-weight:600; }
+  .controls { -webkit-app-region: no-drag; display:flex; gap:8px; align-items:center; }
+
+  .btn {
+    background: var(--card);
+    border: none;
+    color: #fff;
+    padding:6px 10px;
+    border-radius:8px;
+    cursor:pointer;
+    font-size:13px;
+  }
+
+  /* top spinner/progress line */
+  .spinnerbar {
+    position:absolute;
+    left:0; top:0;
+    height:4px;
+    width:0%;
+    background: linear-gradient(90deg,var(--accent), #7bdfff);
+    transition: width 220ms linear;
+    border-top-left-radius:12px;
+    border-top-right-radius:12px;
+  }
+
+  /* content */
+  .content { margin-top:14px; display:flex; flex-direction:column; gap:10px; height:calc(100% - 110px); }
+  .card {
+    background: var(--glass);
+    border-radius:10px;
+    padding:10px;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.02);
+  }
+
+  .agents {
+    display:flex; flex-direction:column; gap:8px; max-height:240px; overflow:auto; padding-right:6px;
+  }
+  .agent {
+    display:flex; justify-content:space-between; align-items:center; padding:8px; border-radius:8px;
+    background: rgba(0,0,0,0.06);
+  }
+  .agent .meta { display:flex; gap:10px; align-items:center; }
+  .agent .name { font-weight:600; }
+  .badge { padding:6px 8px; border-radius:999px; font-size:12px; font-weight:600; }
+  .badge.ready { background: rgba(91,209,166,0.14); color: var(--accent); }
+  .badge.offline { background: rgba(255,107,107,0.08); color: var(--danger); }
+
+  /* action area */
+  .actions { display:flex; gap:8px; margin-top:6px; }
+  .runBtn { background: linear-gradient(90deg,#4cc6a0,#36b4f4); border:none; padding:10px 12px; border-radius:10px; cursor:pointer; font-weight:700; color:#fff; box-shadow: 0 6px 18px rgba(0,0,0,0.35); }
+
+  /* toast */
+  .toast {
+    position: fixed;
+    right: 18px;
+    top: 18px;
+    width: 320px;
+    z-index: 9999;
+    display:none;
+  }
+  .toast.show { display:block; animation: pop .14s ease; }
+  .toast .inner { background: rgba(0,0,0,0.78); padding:12px; border-radius:10px; color:#fff; box-shadow: 0 6px 20px rgba(0,0,0,0.5); }
+  .toast .text { font-size:14px; color:var(--muted); }
+  .toast .toast-actions { margin-top:10px; display:flex; gap:8px; justify-content:flex-end; }
+  .btn-allow { background: linear-gradient(90deg,#5bd1a6,#34c6ff); border:none; color:#062; padding:8px 12px; border-radius:8px; font-weight:700; cursor:pointer; }
+  .btn-deny { background: rgba(255,255,255,0.04); color:#fff; border:none; padding:8px 12px; border-radius:8px; cursor:pointer; }
+
+  /* small footer */
+  .footer { display:flex; justify-content:space-between; align-items:center; margin-top:auto; padding-top:6px; font-size:12px; color:rgba(255,255,255,0.55); }
+
+  /* simple loader pulse for agent status */
+  .pulse { width:10px; height:10px; border-radius:999px; background:rgba(255,255,255,0.18); display:inline-block; box-shadow: 0 0 0 rgba(91,209,166,0.5); }
+  @keyframes pulseAnim { 0%{transform:scale(1);} 50%{transform:scale(1.18);} 100%{transform:scale(1);} }
+
+  /* small scrollbar style */
+  .agents::-webkit-scrollbar { width:8px; }
+  .agents::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.04); border-radius:8px; }
+
+  @keyframes pop { from{ transform: translateY(-6px) scale(0.98); opacity:0 } to{ transform:none; opacity:1 } }
+</style>
+</head>
+<body>
+  <div class="spinnerbar" id="spinner"></div>
+
+  <div class="window" id="app">
+    <div class="header">
+      <div class="title">
+        <div class="logo">AR</div>
+        <div>
+          <h1>Agent Router</h1>
+          <div style="font-size:11px; color:var(--muted); margin-top:2px;">Local · Floating Control</div>
+        </div>
+      </div>
+
+      <div class="controls">
+        <button class="btn" id="openWeb">Web Admin</button>
+        <button class="btn" id="minimize">_</button>
+        <button class="btn" id="closeWin">✕</button>
+      </div>
+    </div>
+
+    <div class="content">
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+          <div style="font-weight:700">Available Agents</div>
+          <div id="agentCount" style="font-size:13px; color:var(--muted)">--</div>
+        </div>
+
+        <div class="agents card" id="agentsList">
+          <!-- agent rows will be injected here -->
+          <div style="padding:10px; color:var(--muted)">Loading agents…</div>
+        </div>
+
+        <div class="actions">
+          <button class="runBtn" id="runDemo">Run Demo Action</button>
+          <button class="btn" id="refreshBtn">Refresh</button>
+        </div>
+      </div>
+
+      <div class="card" style="display:flex; flex-direction:column; gap:8px;">
+        <div style="font-weight:700">Quick Actions</div>
+        <div style="display:flex; gap:8px;">
+          <button class="btn" id="openLogs">Open Logs</button>
+          <button class="btn" id="openConfig">Config</button>
+          <button class="btn" id="syncRag">Sync RAG</button>
+        </div>
+        <div style="font-size:12px; color:var(--muted);">Tip: Click <strong>Run Demo Action</strong> to try permission flow.</div>
+      </div>
+
+      <div class="footer">
+        <div id="statusText">Idle</div>
+        <div>v0.1 · Local</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- toast -->
+  <div class="toast" id="toast">
+    <div class="inner">
+      <div class="text" id="toastText">Permission requested</div>
+      <div class="toast-actions">
+        <button class="btn-deny" id="toastDeny">Deny</button>
+        <button class="btn-allow" id="toastAllow">Allow</button>
+      </div>
+    </div>
+  </div>
+
+<script>
+(function(){
+  const spinner = document.getElementById('spinner');
+  const agentsList = document.getElementById('agentsList');
+  const agentCount = document.getElementById('agentCount');
+  const runDemo = document.getElementById('runDemo');
+  const refreshBtn = document.getElementById('refreshBtn');
+  const toast = document.getElementById('toast');
+  const toastText = document.getElementById('toastText');
+  const toastAllow = document.getElementById('toastAllow');
+  const toastDeny = document.getElementById('toastDeny');
+  const statusText = document.getElementById('statusText');
+
+  let currentPayload = null;
+  let toastTimeout = null;
+
+  // helper: set spinner width (0-100)
+  function setSpinner(pct){
+    spinner.style.width = pct + '%';
+    if(pct > 0) statusText.textContent = 'Working...';
+    else statusText.textContent = 'Idle';
+  }
+
+  // small debounce for UI
+  let fetchInProgress = false;
+  async function loadAgents(){
+    if(fetchInProgress) return;
+    fetchInProgress = true;
+    setSpinner(18);
+    agentsList.innerHTML = '<div style="padding:10px;color:var(--muted)">Loading agents…</div>';
+    try{
+      const res = await fetch('/api/agents', { headers: { 'Authorization': 'Bearer dev-token' } });
+      if(!res.ok) throw new Error('http ' + res.status);
+      const j = await res.json();
+      const list = j.available_agents || [];
+      agentCount.textContent = list.length + ' agents';
+      agentsList.innerHTML = '';
+      for(const a of list){
+        const row = document.createElement('div');
+        row.className = 'agent';
+        const statusClass = (a.status && a.status.toLowerCase()==='ready') ? 'badge ready' : 'badge offline';
+        row.innerHTML = `
+          <div class="meta">
+            <div style="width:8px"></div>
+            <div>
+              <div class="name">${escapeHtml(a.name)}</div>
+              <div style="font-size:12px;color:var(--muted)">${a.id}</div>
+            </div>
+          </div>
+          <div style="display:flex;gap:8px;align-items:center">
+            <div class="${statusClass}">${(a.status||'unknown').toUpperCase()}</div>
+          </div>
+        `;
+        agentsList.appendChild(row);
+      }
+    }catch(err){
+      agentsList.innerHTML = `<div style="padding:10px;color:var(--muted)">Failed to load agents (${err.message})</div>`;
+      agentCount.textContent = 'error';
+    } finally {
+      setSpinner(0);
+      fetchInProgress = false;
+    }
+  }
+
+  function showToast(promptText, payload){
+    currentPayload = payload || null;
+    toastText.textContent = promptText;
+    toast.classList.add('show');
+    if(toastTimeout) clearTimeout(toastTimeout);
+    toastTimeout = setTimeout(()=>{ hideToast(); }, 30_000); // auto hide after 30s
+  }
+  function hideToast(){ toast.classList.remove('show'); if(toastTimeout){ clearTimeout(toastTimeout); toastTimeout=null; } }
+
+  function escapeHtml(s){
+    if(!s) return '';
+    return s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
+  }
+
+  // run demo click -> request permission
+  runDemo.addEventListener('click', async ()=>{
+    setSpinner(28);
+    const payload = { action: "create_file", path: "./tmp/desktop_demo.txt", content: "hello from desktop" };
+    try{
+      const res = await fetch('/api/exec-request', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(payload) });
+      const j = await res.json();
+      if(j.need_permission){
+        showToast(j.permission_prompt || 'Allow action?', payload);
+      } else {
+        // if no permission required, call exec-confirm directly
+        const ok = await fetch('/api/exec-confirm', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(payload) });
+        const r = await ok.json();
+        alert(JSON.stringify(r));
+      }
+    }catch(err){
+      alert('Request failed: ' + err.message);
+    } finally {
+      setSpinner(0);
+    }
+  });
+
+  // toast allow -> call confirm
+  toastAllow.addEventListener('click', async ()=>{
+    hideToast();
+    if(!currentPayload) return;
+    setSpinner(60);
+    try{
+      const res = await fetch('/api/exec-confirm', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(currentPayload) });
+      const j = await res.json();
+      setSpinner(100);
+      setTimeout(()=>setSpinner(0), 450);
+      alert('Result: ' + (j.detail || JSON.stringify(j)));
+    }catch(err){
+      alert('Exec failed: ' + err.message);
+      setSpinner(0);
+    } finally {
+      currentPayload = null;
+    }
+  });
+
+  toastDeny.addEventListener('click', ()=>{
+    hideToast();
+    // optionally notify backend about denial -> omitted for now
+    statusText.textContent = 'Permission denied';
+    setTimeout(()=>statusText.textContent = 'Idle', 900);
+  });
+
+  // refresh button
+  refreshBtn.addEventListener('click', ()=> loadAgents());
+
+  // open web admin
+  document.getElementById('openWeb').addEventListener('click', ()=>{
+    window.open('http://127.0.0.1:8001', '_blank');
+  });
+
+  // close/minimize controls (pywebview: window functions may be provided by host)
+  document.getElementById('closeWin').addEventListener('click', ()=>{
+    try { window.close(); } catch(e){ /* ignored */ }
+  });
+  document.getElementById('minimize').addEventListener('click', ()=>{
+    try { window.blur(); } catch(e){ /* ignored */ }
+  });
+
+  // initial load
+  setTimeout(()=> loadAgents(), 120);
+})();
+</script>
+</body>
+</html>

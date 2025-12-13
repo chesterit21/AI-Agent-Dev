@@ -1,0 +1,40 @@
+@startuml
+title Agent AI Platform (Supervisor / Worker / Sandbox)
+
+actor "User (VS Code)" as User
+participant "Desktop GUI" as GUI
+participant "Router Service\n(Supervisor 0.6B)" as Router
+participant "Worker Manager" as Manager
+participant "Worker Process\n(1.3B / adapters)" as Worker
+participant "Inference Engine\n(LocalAI / Ollama / ggml)" as Engine
+participant "Executor Sandbox\n(Docker)" as Sandbox
+database "Vector DB\n(FAISS / Chroma)" as VectorDB
+participant "Indexer / Embedder" as Indexer
+participant "Admin UI / Logs" as Admin
+
+User -> GUI: click task / request
+GUI -> Router: POST /task
+User -> Router: (optionally) via VSCode ext
+
+Router -> Indexer: query(document_id) [if needed]
+Indexer -> VectorDB: search(vector)
+VectorDB --> Router: top-k chunks
+Router -> Router: decide(route) 
+alt local simple
+    Router -> Router: handle_local()
+else complex
+    Router -> Manager: request_worker(role, resources)
+    Manager -> Worker: spawn/load(adapter, model)
+    Worker -> Engine: generate(plan/patch) 
+    Engine --> Worker: tokens/response
+    Worker --> Router: patch/result
+    Router -> Sandbox: run(patch/tests)
+    Sandbox --> Router: test_results
+    Router -> Router: verifier_decision()
+    Router -> GUI: return result / notification
+end
+
+Router -> Admin: log(event, metadata)
+Admin -> Router: policy/permissions
+
+@enduml

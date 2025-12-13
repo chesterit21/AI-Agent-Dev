@@ -1,0 +1,27 @@
+@startuml
+actor User
+participant "Worker Agent" as Agent
+participant "EventHub (WebSocket)" as Hub
+participant "TrayNotifier (backend)" as Notifier
+participant "TrayManager (desktop)" as Tray
+participant "SettingsWindow (desktop)" as Settings
+
+== Agent Start ==
+User -> Agent: Start agent
+Agent -> Hub: {"type": "agent.started", "agent_id":"agent-1"}
+Hub -> Notifier: Broadcast event
+Hub -> Tray: Broadcast event
+Tray -> Tray: Show notif "Agent Started"
+
+== Resource Monitoring ==
+Agent -> Hub: {"type": "resource.update", "cpu":70, "ram":40}
+Hub -> Tray: Broadcast event
+Tray -> Tray: Update tooltip "CPU 70%, RAM 40%"
+
+== Settings Update ==
+User -> Tray: Open Settings
+Tray -> Settings: show dialog
+Settings -> Hub: POST /api/config/agents (save agents.yaml)
+Hub -> Tray: {"type":"config.updated"}
+Tray -> Tray: Show notif "Config Saved"
+@enduml

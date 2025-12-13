@@ -1,25 +1,3 @@
-# # ini isi file requirements.txt gua bro :
-# torch>=2.2.0
-# torchvision==0.17.2
-# torchaudio==2.2.2
-# datasets
-# peft
-# bitsandbytes
-# accelerate
-# scipy
-# evaluate
-
-# sentence-transformers
-# transformers
-# faiss-cpu
-# langchain
-# openai
-# tiktoken
-# fastapi
-# uvicorn
-# jupyterlab
-
-
 torch==2.2.2
 torchvision==0.17.2
 torchaudio==2.2.2
@@ -40,3 +18,17 @@ uvicorn==0.29.0
 jupyterlab==4.4.5
 llama-cpp-python==0.2.78
 deepspeed
+uvicorn
+grpcio
+pydantic
+loguru
+PySide6
+websockets==11.0.3
+pystray
+Pillow
+plyer
+psutil
+nvidia-ml-py3
+nvidia-ml-py
+gputil
+#pynvml

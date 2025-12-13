@@ -1,0 +1,8 @@
+name: Refer To Documentation
+version: 0.0.1
+schema: v1
+prompts:
+  - name: Refer To Documentation
+    description: Refer To Documentation
+    prompt: Please Refer To Documentation
+      to cover all relevant edge cases

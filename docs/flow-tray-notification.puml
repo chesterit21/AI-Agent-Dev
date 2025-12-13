@@ -1,0 +1,24 @@
+@startuml
+actor User
+participant TrayApp as "Tray App (UI)"
+participant Router as "Router Agent"
+participant Worker as "Worker Agent"
+
+== Worker status update ==
+Worker -> Router : Send status (OK/Error/Idle)
+Router -> TrayApp : Push status event
+TrayApp -> User : Update tray icon + show tooltip
+
+== Task completed ==
+Worker -> Router : Emit "Task Completed"
+Router -> TrayApp : Push event
+TrayApp -> User : Show popup notification
+
+== Permission Request ==
+Worker -> Router : Request file access (/home/data.csv)
+Router -> TrayApp : Push "Permission needed"
+TrayApp -> User : Show popup [Allow | Deny]
+User -> TrayApp : Click Allow/Deny
+TrayApp -> Router : Send user decision
+Router -> Worker : Forward decision
+@enduml
